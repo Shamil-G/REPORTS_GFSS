@@ -10,7 +10,7 @@ rep_r_3114, «Форма 5»).
 всего и по видам (потеря кормильца 0701, утрата трудоспособности 0702, потеря
 работы 0703, беременность и роды 0704, уход за ребёнком 0705).
 
-Источник - `loader.pnpd_potr` (потребность, месяц `pncp_date`), типы документа
+Источник - `pnpd_potr` схемы SSWH (грузится пакетом LOAD_PNPD_POTR, окно 3 месяца) (потребность, месяц `pncp_date`), типы документа
 4, 6, 7, 8, `pnsp_id > 0`, виды `07%`. Число получателей - `all_cnt` только по
 документам `ridt_id = 6`, суммы - `all_sum` (как в оригинале: потребность
 считается по сумме всех типов). Группировка - `rollup(филиал, отделение)`:
@@ -91,7 +91,7 @@ select nvl(x.rfbn_id, x.rg) code,
                sum(case when d.rfpm_id like '0704%' and d.ridt_id = 6 then d.all_cnt else 0 end) kol0704,
                sum(case when d.rfpm_id like '0705%' then d.all_sum else 0 end) sum0705,
                sum(case when d.rfpm_id like '0705%' and d.ridt_id = 6 then d.all_cnt else 0 end) kol0705
-          from loader.pnpd_potr d
+          from pnpd_potr d
          where d.ridt_id in (4, 6, 7, 8)
            and d.rfbn_id like '%'
            and d.pncp_date = :d_from

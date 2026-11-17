@@ -7,7 +7,7 @@ AIS_GFSS, группа «Отчеты ДИА», отчёт 3118 (процеду�
 График социальных выплат на месяц: по дням выплат и этапам (`pnsp_id`)
 численность и суммы по пяти видам выплат и итого.
 
-Источник - `loader.pnpd_potr` (потребность по выплатам) + `pndy_daypay`
+Источник - `pnpd_potr` схемы SSWH (грузится пакетом LOAD_PNPD_POTR) (потребность по выплатам) + `pndy_daypay`
 (календарь выплат). В отбор идут только этапы, совпадающие с началом или
 концом этапа дня выплаты (`pnsp_id in (stagebegin, stageend)`). Численность
 считается только по `ridt_id = 6`, сумма - по всем (`all_sum`); долги
@@ -76,7 +76,7 @@ select t.pay_day,
   from (select pnsp_id, dp.pay_day, substr(pt.rfpm_id, 1, 4) rfpm,
                sum(pt.all_sum) sm,
                sum(case when ridt_id = 6 then pt.all_cnt else 0 end) cn
-          from loader.pnpd_potr pt, pndy_daypay dp
+          from pnpd_potr pt, pndy_daypay dp
          where pncp_date = :d_from
            and pt.pncp_date = dp.pay_month
            and pt.pnsp_id in (dp.stagebegin, dp.stageend)
