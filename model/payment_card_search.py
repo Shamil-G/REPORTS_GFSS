@@ -100,10 +100,19 @@ def _hide_employees(items):
     """Без роли Admin сотрудников в списке не показываем (проверка по ИИН в AD)."""
     if is_admin():
         return items
-    try:
-        return [it for it in items if not (it['iin'] and iin_in_ad(it['iin']))]
-    except AdUnavailable:
-        raise ValueError('Не удалось проверить данные в Active Directory. Попробуйте позже.') from None
+    result = []
+    for it in items:
+        if it['iin']:
+            try:
+                if iin_in_ad(it['iin']):
+                    continue
+            except AdUnavailable:
+                raise ValueError('Не удалось проверить данные в Active Directory. Попробуйте позже.') from None
+            except ValueError:
+                # ИИН с ошибкой проверить нельзя - строку не показываем, остальной список не ломаем
+                continue
+        result.append(it)
+    return result
 
 
 def search_card(filters):

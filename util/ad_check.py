@@ -1,63 +1,61 @@
 # -*- coding: utf-8 -*-
-"""Проверка ИИН в Active Directory (контроль доступа к отчётам по человеку).
+"""Проверка ИИН: действующий ли это сотрудник фонда (контроль доступа к данным по человеку).
 
-ИИН сотрудника лежит в атрибуте `telephoneNumber` (так же его читает SSO,
-GO-SSO/storage/ldap/birthdate.go). Ищем точное совпадение во всём дереве
-`dc=gfss,dc=kz` служебной учёткой из `app_config`. Сотрудники из
-подразделений `ldap_ignore_ou` (UVOLEN - уволенные) не считаются: в этом
-случае ИИН «в AD нет».
+Спрашиваем SSO (`POST {sso_server}/iin`, GO-SSO handlers/api/iin.go), а не AD
+напрямую: правило «кто сотрудник» живёт в одном месте. SSO ищет ИИН в атрибуте
+`telephoneNumber` и не считает сотрудниками отключённые учётки и учётки в OU
+уволенных и служебных (LDAP_IGNORE_OU в .env GO-SSO).
+
+Сотрудник с пустым `telephoneNumber` в AD сотрудником не распознаётся - это
+закрывается заполнением ИИН в AD, а не здесь (15.12.2026: 18 таких учёток,
+список передан безопасникам).
 
 `iin_in_ad(iin)` -> True, если есть действующий сотрудник с этим ИИН.
-Любая ошибка связи или ответа сервера - `AdUnavailable`: решение о доступе
-по неполным данным не принимается (вызывающий отказывает в отчёте).
+  - ИИН не 12 цифр или SSO отверг его (не сходится контрольная цифра) -> `ValueError`;
+  - SSO не ответил, ответил ошибкой или без поля `employee` -> `AdUnavailable`:
+    решение о доступе по неполным данным не принимается (вызывающий отказывает).
 """
 import re
 
-from ldap3 import Server, Connection, SUBTREE
-from ldap3.utils.conv import escape_filter_chars
+import requests
 
-from app_config import ldap_server, ldap_user, ldap_password, ldap_ignore_ou
+from app_config import sso_server
 from util.logger import log
 
-BASE_DN = 'dc=gfss,dc=kz'
 CONNECT_TIMEOUT = 5
-RECEIVE_TIMEOUT = 10
+READ_TIMEOUT = 15
+
+# одна сессия на процесс: поиск по ФИО проверяет до 100 ИИН подряд, соединение переиспользуется
+_session = requests.Session()
 
 
 class AdUnavailable(Exception):
-    """Active Directory не ответил или ответил ошибкой."""
-
-
-def _dismissed(dn: str) -> bool:
-    """В DN есть подразделение из списка уволенных (в любом звене пути)."""
-    ous = {m.upper() for m in re.findall(r'(?i)(?:^|,)\s*OU=([^,]+)', dn or '')}
-    return any(x.upper() in ous for x in ldap_ignore_ou)
+    """SSO (или AD за ним) не ответил или ответил ошибкой."""
 
 
 def iin_in_ad(iin: str) -> bool:
     iin = str(iin or '').strip()
     if not re.fullmatch(r'\d{12}', iin):
         raise ValueError('Неверно указан ИИН!')
-    conn = None
     try:
-        server = Server(ldap_server, connect_timeout=CONNECT_TIMEOUT)
-        conn = Connection(server, user=ldap_user, password=ldap_password,
-                          auto_bind=True, receive_timeout=RECEIVE_TIMEOUT,
-                          raise_exceptions=True)
-        conn.search(search_base=BASE_DN,
-                    search_filter=f'(&(objectClass=person)(telephoneNumber={escape_filter_chars(iin)}))',
-                    search_scope=SUBTREE, attributes=['distinguishedName'],
-                    size_limit=20)
-        dns = [str(e.entry_dn) for e in conn.entries]
-    except Exception as e:
-        log.exception('AD CHECK. Ошибка запроса к Active Directory')
+        resp = _session.post(f'{sso_server}/iin', json={'iin': iin},
+                             timeout=(CONNECT_TIMEOUT, READ_TIMEOUT))
+    except requests.RequestException as e:
+        log.exception('IIN CHECK. Ошибка запроса к SSO')
         raise AdUnavailable(str(e)) from e
-    finally:
-        if conn is not None:
-            try:
-                conn.unbind()
-            except Exception:
-                pass
-    active = [dn for dn in dns if not _dismissed(dn)]
-    log.info(f'AD CHECK. записей: {len(dns)}, действующих: {len(active)}')
-    return bool(active)
+
+    try:
+        data = resp.json()
+    except ValueError:
+        data = {}
+
+    if resp.status_code == 400:
+        # ИИН с ошибкой (контрольная цифра): SSO его не проверяет, данные не выдаём
+        log.info(f'IIN CHECK. SSO отклонил ИИН: {data.get("error")}')
+        raise ValueError(data.get('error') or 'Неверно указан ИИН!')
+    if resp.status_code != 200 or not isinstance(data.get('employee'), bool):
+        log.error(f'IIN CHECK. SSO ответил {resp.status_code}: {data or resp.text[:200]}')
+        raise AdUnavailable(f'SSO {resp.status_code}')
+
+    log.info(f'IIN CHECK. сотрудник: {data["employee"]}')
+    return data['employee']
