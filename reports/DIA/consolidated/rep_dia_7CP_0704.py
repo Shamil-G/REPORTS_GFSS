@@ -23,7 +23,7 @@ and substr(ph.rfbn_id,1,2)||'00'=b.rfbn_id(+)
 and pd.pncp_date >= to_date(:dt_from,'YYYY-MM-DD') 
 and pd.pncp_date < to_date(:dt_to,'YYYY-MM-DD') + 1
 And substr(pd.rfpm_id,1,4) in ('0704')
-And pd.ridt_id In (6, 7, 8)
+And pd.rfpm_id != '07040301'
 And pd.status In (0, 1, 2, 3, 5, 7)
 And pd.pnsp_id > 0
 Group By Grouping Sets((SUBSTR(coalesce(ph.rfbn_id,'ZZ'), 1, 2), b.short_name, substr(ph.rfpm_id, 1, 4)), substr(ph.rfpm_id, 1, 4))
