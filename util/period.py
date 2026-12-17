@@ -19,6 +19,7 @@ PERIOD_NAMES = {
     5: 'год',
     6: '24 месяца',
     7: 'месяцев',
+    8: 'с начала года',
 }
 
 _LIMITS = {1: 12, 2: 4, 3: 2, 6: 4, 7: 12}   # допустимый date_start по типу
@@ -60,7 +61,16 @@ def period_bounds(rep_year, date_type, date_start=None):
     if t == 6:
         d_from = _add_months(jan, 3 * s - 24)
         return d_from, _add_months(d_from, 24)
-    return jan, _add_months(jan, s)          # t == 7
+    if t == 7:
+        return jan, _add_months(jan, s)
+    # t == 8: с начала года до текущего месяца, сам текущий месяц не входит.
+    # Для прошлых лет - тот же отрезок года: в декабре 2026 за 2025 год
+    # это январь..ноябрь 2025.
+    d_to = date(y, date.today().month, 1)
+    if d_to == jan:
+        raise ValueError('Период «С начала года» в январе пуст: '
+                         'в него не входит ни один полный месяц')
+    return jan, d_to
 
 
 def year_start(rep_year) -> date:
@@ -98,6 +108,8 @@ def period_choices(types=STD_TYPES) -> dict:
         elif t == 7:
             out.update({f'7.{m}': f'с начала года по {_MONTHS_RU[m - 1]}'
                         for m in range(1, 13)})
+        elif t == 8:
+            out['8.0'] = 'С начала года'
     return out
 
 
@@ -111,9 +123,16 @@ def split_period(value):
 
 
 def period_name(date_type, date_start=None) -> str:
-    """Короткое имя периода без года: "сентябрь", "II квартал", "год"."""
+    """Короткое имя периода без года: "сентябрь", "II квартал", "год".
+
+    Идёт в имя файла. У "С начала года" конец периода зависит от текущего
+    месяца, поэтому в имя добавлен последний месяц: иначе в январе..ноябре
+    получалось бы одно имя, и check_report отдавал бы прошлый готовый файл.
+    """
     t = int(date_type)
     s = int(date_start) if date_start not in (None, '') else 0
+    if t == 8:
+        return f'с начала года по {_MONTHS_RU[(date.today().month - 2) % 12]}'
     name = _ALL_CHOICES.get(f'{t}.{s}')
     if name is None:
         raise ValueError(f'Неправильный период: тип {date_type}, номер {date_start}')
@@ -124,7 +143,8 @@ def period_name(date_type, date_start=None) -> str:
 # В PL/SQL стояло жёсткое "в отчетном месяце" - других периодов у отчётов
 # не было. Раз периоды теперь любые, слово согласуется с выбранным.
 _PERIOD_WORD = {1: 'месяце', 2: 'квартале', 3: 'полугодии',
-                4: 'периоде', 5: 'году', 6: 'периоде', 7: 'периоде'}
+                4: 'периоде', 5: 'году', 6: 'периоде', 7: 'периоде',
+                8: 'периоде'}
 
 
 def period_word(date_type) -> str:
@@ -145,6 +165,7 @@ PERIOD_LABEL_DEFAULT = {
     5: '{year} год',
     6: '24 месяца по {roman} квартал {year} года',
     7: 'с начала года по {month} {year} года',
+    8: 'с {date_from} по {date_to}',
 }
 
 
@@ -152,7 +173,8 @@ def make_period_label(overrides=None):
     """Возвращает функцию подписи периода по шаблонам отчёта.
 
     Подстановки: {year} - 2026, {month} - август, {Month} - Август,
-    {n} - номер периода цифрой, {roman} - I..IV.
+    {n} - номер периода цифрой, {roman} - I..IV,
+    {date_from} / {date_to} - первый и последний день периода (01.01.2026).
     overrides перекрывает нужные типы периода, остальные берутся по умолчанию.
     """
     tpl = {**PERIOD_LABEL_DEFAULT, **(overrides or {})}
@@ -163,7 +185,10 @@ def make_period_label(overrides=None):
         if t not in tpl:
             raise ValueError(f'Нет шаблона подписи для типа периода {date_type}')
         month = _MONTHS_RU[s - 1] if 1 <= s <= 12 else ''
+        d_from, d_to = period_bounds(y, t, s)
         return tpl[t].format(year=y, n=s, month=month,
+                             date_from=f'{d_from:%d.%m.%Y}',
+                             date_to=f'{last_day(d_to):%d.%m.%Y}',
                              Month=month.capitalize(),
                              roman=_ROMAN[s - 1] if 1 <= s <= 4 else '')
     return label

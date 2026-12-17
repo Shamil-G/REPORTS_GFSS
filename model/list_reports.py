@@ -134,6 +134,25 @@ PERIOD_QUARTER = {
     "dynamic": {"default": "current_quarter"},
 }
 
+# Стандартные периоды плюс "С начала года" (тип 8: с 1 января до текущего
+# месяца, сам текущий месяц не входит) - для app_53.
+PERIOD_YTD_CUR = {
+    "display_name": "Период",
+    "type": "list",
+    "required": True,
+    "values": period_choices((1, 2, 3, 4, 5, 8)),
+    "dynamic": {"default": "current_month"},
+}
+
+# Кварталы плюс "С начала года" (тип 8) - для app_54.
+PERIOD_QUARTER_YTD = {
+    "display_name": "Период",
+    "type": "list",
+    "required": True,
+    "values": period_choices((2, 8)),
+    "dynamic": {"default": "current_quarter"},
+}
+
 # Только месяц - для формы 18 REP_MINTRUD (f11): Rep_11 читает лишь
 # месячные данные, расчёт за другие периоды смысла не имеет.
 # Год и месяц для месячных отчётов, которые обычно снимают за прошедший месяц
@@ -640,7 +659,7 @@ dict_reports = {
                     "author": "Гусейнов Ш.",
                     "meta_params": {
                         "rep_year": REP_YEAR,
-                        "period": PERIOD,
+                        "period": PERIOD_YTD_CUR,
                     }
                 },
                 "11": {
@@ -651,7 +670,7 @@ dict_reports = {
                     "author": "Гусейнов Ш.",
                     "meta_params": {
                         "rep_year": REP_YEAR,
-                        "period": PERIOD_QUARTER,
+                        "period": PERIOD_QUARTER_YTD,
                     }
                 },
                 "12": {

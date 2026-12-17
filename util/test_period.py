@@ -57,7 +57,7 @@ def test_year_start_matches_type_5():
     (2004, 1, 1),        # год раньше 2005
     (2999, 1, 1),        # год из будущего
     (2026, 0, 1),        # неизвестный тип
-    (2026, 8, 1),        # неизвестный тип
+    (2026, 9, 1),        # неизвестный тип
     (2026, 1, 0),        # месяц вне 1..12
     (2026, 1, 13),
     (2026, 2, 5),        # квартал вне 1..4
@@ -120,3 +120,31 @@ def test_every_choice_resolves():
         d_from, d_to = period_bounds(2026, d_type, d_start)
         assert d_from < d_to
         assert period_label(2026, d_type, d_start)
+
+
+def test_ytd_to_current_month(monkeypatch):
+    """Тип 8: с 1 января до текущего месяца, текущий месяц не входит."""
+    import util.period as p
+
+    class _D(date):
+        @classmethod
+        def today(cls):
+            return cls(2026, 12, 17)
+    monkeypatch.setattr(p, 'date', _D)
+    assert p.period_bounds(2026, 8) == (date(2026, 1, 1), date(2026, 12, 1))
+    assert p.period_bounds(2025, 8) == (date(2025, 1, 1), date(2025, 12, 1))
+    assert p.period_label(2026, 8, 0) == 'с 01.01.2026 по 30.11.2026'
+    assert p.period_name(8, 0) == 'с начала года по ноябрь'
+    assert p.period_choices((8,)) == {'8.0': 'С начала года'}
+
+
+def test_ytd_empty_in_january(monkeypatch):
+    import util.period as p
+
+    class _D(date):
+        @classmethod
+        def today(cls):
+            return cls(2027, 1, 10)
+    monkeypatch.setattr(p, 'date', _D)
+    with pytest.raises(ValueError):
+        p.period_bounds(2026, 8)

@@ -33,6 +33,12 @@ EAV (а строка не создаётся, если group by отдал но�
 период не было вообще ни одной СВур). Соответствует `having count(1)>0`
 на каждый под-период здесь: если по периоду нет ни одной записи, вся
 строка целиком не появляется - так же, как в оригинале.
+
+Период "С начала года" (тип 8, добавлен 17.12.2026, в PL/SQL его не было):
+с 1 января до текущего месяца, сам месяц не входит. Тогда :d_from = :y_from,
+строки "с начала года" отпадают сами (они совпали бы с основными), а в
+строках 1 и 3 вместо "N квартал" печатаются даты: прошлый год - тот же
+отрезок, сдвинутый на 12 месяцев.
 """
 from db.connect import LOADER_PROFILE
 from util.period import make_period_label
@@ -49,6 +55,7 @@ report_name = ('Сведения о количестве назначенных 
 # в cSPTitle).
 _period_label = make_period_label({
     2: 'за {n} квартал {year} года ',
+    8: 'за период с {date_from} по {date_to} ',      # добавлено, в PL/SQL не было
 })
 
 COLUMNS = [
@@ -127,7 +134,11 @@ ytd_now as (
     having count(1) > 0
 )
 select 1 as ord,
-       to_char(:d_from, 'Q') || ' квартал ' || to_char(add_months(:d_from, -12), 'YYYY') || ' года' period,
+       case when :period = '8.0'
+            then 'с ' || to_char(add_months(:d_from, -12), 'DD.MM.YYYY')
+                 || ' по ' || to_char(add_months(:d_to, -12) - 1, 'DD.MM.YYYY')
+            else to_char(:d_from, 'Q') || ' квартал ' || to_char(add_months(:d_from, -12), 'YYYY') || ' года'
+       end period,
        cnt_svur, cnt_uptogsp, sm_uptogsp, sm_sumcalc, sm_sumdop
   from q_prev
 union all
@@ -138,7 +149,11 @@ select 2 as ord,
  where :d_from != :y_from
 union all
 select 3 as ord,
-       to_char(:d_from, 'Q') || ' квартал ' || to_char(:d_from, 'YYYY') || ' года',
+       case when :period = '8.0'
+            then 'с ' || to_char(:d_from, 'DD.MM.YYYY')
+                 || ' по ' || to_char(:d_to - 1, 'DD.MM.YYYY')
+            else to_char(:d_from, 'Q') || ' квартал ' || to_char(:d_from, 'YYYY') || ' года'
+       end,
        cnt_svur, cnt_uptogsp, sm_uptogsp, sm_sumcalc, sm_sumdop
   from q_now
 union all
