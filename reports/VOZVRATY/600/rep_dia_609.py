@@ -41,6 +41,7 @@ SSWH `ridt_name`, `payment_name`, `recipient_name` (как в оригинале
 тестовой reports_test недоступны не все: на данных отчёт не сверен.
 """
 from db.connect import LOADER_PROFILE
+from util.person_access import check_person_access
 from util.xlsx_report import build_report, Col, Group
 
 report_code = '609'
@@ -120,5 +121,6 @@ select d.rfbn_id,
 do_report, thread_report = build_report(
     code=report_code, name=report_name, columns=COLUMNS, stmt=STMT,
     profile=LOADER_PROFILE, totals=True,
+    check_params=check_person_access,
     title_sql=TITLE_SQL, title_not_found='Получатель не выбран!',
 )

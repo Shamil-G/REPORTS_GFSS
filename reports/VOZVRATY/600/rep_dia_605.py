@@ -24,6 +24,7 @@ AIS_GFSS, группа «Справки», отчёт 605 (процедура RE
 `prod_tab_columns`: все даты реестра - `DATE`).
 """
 from db.connect import LOADER_PROFILE
+from util.person_access import check_person_access
 from util.xlsx_report import build_report, Col, Group
 
 report_code = '605'
@@ -58,11 +59,6 @@ COLUMNS = [
 ]
 
 
-def _check(params):
-    if len(str(params.get('iin') or '').strip()) != 12:
-        raise ValueError('Неверно указан ИИН!')
-
-
 # Реквизиты в названии: ФИО человека по ИИН (initcap, как в оригинале).
 TITLE_SQL = """
 select initcap(lastname || ' ' || firstname || ' ' || middlename) fio
@@ -83,7 +79,7 @@ select region, fio, birthdate, iin, reg_address, med_org, p_reg_date,
 
 do_report, thread_report = build_report(
     code=report_code, name=report_name, columns=COLUMNS, stmt=STMT,
-    profile=LOADER_PROFILE, check_params=_check, title_params=('iin',),
+    profile=LOADER_PROFILE, check_params=check_person_access, title_params=('iin',),
     title_sql=TITLE_SQL,
     title_not_found='Не найдена информация по ИИН!',
 )

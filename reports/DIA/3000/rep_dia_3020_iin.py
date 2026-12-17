@@ -5,6 +5,7 @@ import datetime
 from xlsxwriter.utility import xl_col_to_name
 
 from util.logger import log
+from util.person_access import check_person_access
 import oracledb
 import os.path
 from model.manage_reports import set_status_report
@@ -87,6 +88,9 @@ def format_worksheet(worksheet, common_format):
 
 
 def do_report(file_name: str, date_first: str, date_second: str, iin: str):
+    # ИИН ищется в документах плательщиков, в person его может не быть - только формат и AD
+    check_person_access({'iin': iin}, need_person=False)
+
     if os.path.isfile(file_name):
         log.info(f'Отчет уже существует {file_name}')
         return file_name

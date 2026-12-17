@@ -37,6 +37,7 @@ SSWH `emp_name1`, `branch_name`, `s_region_name2`, `rfpm_name` (как в
 `prod_tab_columns`).
 """
 from db.connect import LOADER_PROFILE
+from util.person_access import check_person_access
 from util.xlsx_report import build_report, Col
 
 report_code = '603'
@@ -81,8 +82,7 @@ select lastname || ' ' || firstname || ' ' || middlename
 
 
 def _check(params):
-    if len(str(params.get('iin') or '').strip()) != 12:
-        raise ValueError('Неверно указан ИИН!')
+    check_person_access(params)
     if not str(params.get('file_numb') or '').strip():
         raise ValueError('Не указан номер дела!')
 

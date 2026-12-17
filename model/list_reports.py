@@ -1173,6 +1173,7 @@ dict_reports = {
                 "10": {
                     "name": "3020.ИИН - Список возвратов СВ перечисленных в ГФСС (по ИИН)",
                     "proc": "rep_dia_3020_iin",
+                    "audit": True,
                     "data_approve": "14.03.2025",
                     "author": "Туржанова Ж.Е.",
                     "meta_params":
@@ -3322,6 +3323,7 @@ dict_reports = {
                 "01": {
                     "name": "9001 - Список лиц, не являющихся наемными работниками",
                     "proc": "rep_dia_9001",
+                    "audit": True,
                     "data_approve": "15.10.2026",
                     "author": "Гусейнов Ш.",
                     "meta_params": {"iin": {"display_name": "ИИН ИП", "type": "string", "length": 12, "required": True}},
@@ -3329,6 +3331,7 @@ dict_reports = {
                 "02": {
                     "name": "9002 - Список лиц, не указанных в заявлении",
                     "proc": "rep_dia_9002",
+                    "audit": True,
                     "data_approve": "15.10.2026",
                     "author": "Гусейнов Ш.",
                     "meta_params": {"iin": {"display_name": "ИИН ИП", "type": "string", "length": 12, "required": True}},
@@ -3633,6 +3636,7 @@ dict_reports = {
                 "10": {
                     "name": "7013 - Провизии по ИИН как в 701",
                     "proc": "rep_dia_7013",
+                    "audit": True,
                     "data_approve": "15.10.2026",
                     "author": "Гусейнов Ш.",
                     "meta_params": {"prov_date": {"display_name": "Дата провизии (пусто - текущий месяц)", "type": "date", "required": False, "length": None}, "iin": {"display_name": "ИИН участника", "type": "string", "length": 12, "required": True}},
@@ -3665,28 +3669,6 @@ dict_reports = {
                     "data_approve": "11.10.2023",
                     "author": "Адильханова А.",
                     "meta_params": {                    
-                        "rfpm_id": LIST_RFPM,
-                        "date_first": DATE_FROM,
-                        "date_second": DATE_TO
-                    }
-                },
-                "02": {
-                    "name": "Количество дел по дням и регионам без доработки с ИИН-ами",
-                    "proc": "rep_dmn_01_iin",
-                    "data_approve": "11.10.2023",
-                    "author": "Адильханова А.",
-                    "meta_params": {
-                        "rfpm_id": LIST_RFPM,
-                        "date_first": DATE_FROM,
-                        "date_second": DATE_TO
-                    }
-                },
-                "03": {
-                    "name": "Количество дел по дням и регионам с доработкой",
-                    "proc": "rep_dmn_02",
-                    "data_approve": "01.11.2023",
-                    "author": "Адильханова А.",
-                    "meta_params": {
                         "rfpm_id": LIST_RFPM,
                         "date_first": DATE_FROM,
                         "date_second": DATE_TO
@@ -3820,6 +3802,7 @@ dict_reports = {
                 "09": {
                     "name": "3329 - Получатель выплаты 42500 тенге (по ИИН)",
                     "proc": "rep_dia_3329",
+                    "audit": True,
                     "data_approve": "02.10.2026",
                     "author": "Гусейнов Ш.",
                     "meta_params": {"iin": {"display_name": "ИИН", "type": "string", "length": 12, "required": True}},
@@ -3960,6 +3943,7 @@ dict_reports = {
                 "01": {
                     "name": "601 - Справка о произведенных выплатах",
                     "proc": "rep_dia_601",
+                    "audit": True,
                     "data_approve": "02.10.2026",
                     "author": "Гусейнов Ш.",
                     "meta_params": {"iin": {"display_name": "ИИН получателя", "type": "string", "length": 12, "required": True}},
@@ -3967,6 +3951,7 @@ dict_reports = {
                 "02": {
                     "name": "602 - Справка о доходах за год",
                     "proc": "rep_dia_602",
+                    "audit": True,
                     "data_approve": "02.10.2026",
                     "author": "Гусейнов Ш.",
                     "meta_params": {"iin": {"display_name": "ИИН получателя", "type": "string", "length": 12, "required": True}, "date_first": DATE_FROM, "date_second": DATE_TO},
@@ -3974,6 +3959,7 @@ dict_reports = {
                 "03": {
                     "name": "605 - Реестр беременных",
                     "proc": "rep_dia_605",
+                    "audit": True,
                     "stale": "Данные устарели: PREG_REGISTRY (последние данные 2017-02)",
                     "data_approve": "02.10.2026",
                     "author": "Гусейнов Ш.",
@@ -3982,6 +3968,7 @@ dict_reports = {
                 "04": {
                     "name": "603 - Протокол операций",
                     "proc": "rep_dia_603",
+                    "audit": True,
                     "stale": "Данные устарели: SIFL_FILE (последние данные 2017-12), SIFL_FILE_MAKET (последние данные 2017-12), SIPR_PAYER (последние данные 2017-11), SIPR_PAYER_ARC (последние данные 2017-11), SIPR_PAYER_MAKET (последние данные 2017-11), SIAP_ACTION_PROTOCOL (последние данные 2020-05)",
                     "data_approve": "14.10.2026",
                     "author": "Гусейнов Ш.",
@@ -4000,6 +3987,7 @@ dict_reports = {
                 "06": {
                     "name": "609 - Справка о произведенных выплатах по ИИН",
                     "proc": "rep_dia_609",
+                    "audit": True,
                     "data_approve": "15.10.2026",
                     "author": "Гусейнов Ш.",
                     "meta_params": {"iin": {"display_name": "ИИН получателя", "type": "string", "length": 12, "required": True}},

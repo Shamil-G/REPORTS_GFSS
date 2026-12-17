@@ -21,6 +21,7 @@ AIS_GFSS, группа «Отчеты ДМЭН», отчёт 3329 (процед�
 стоит подтвердить, нужен ли он.
 """
 from db.connect import LOADER_PROFILE
+from util.person_access import check_person_access
 from util.xlsx_report import build_report, Col
 
 report_code = '3329'
@@ -38,11 +39,6 @@ COLUMNS = [
     Col('Месяц выплаты', 'pncp_date', 'date', 14),
     Col('Статус', 'status', 'text', 36),
 ]
-
-
-def _check(params):
-    if len(str(params.get('iin') or '').strip()) != 12:
-        raise ValueError('Введен неправильный ИИН!')
 
 
 STMT = """
@@ -67,5 +63,5 @@ select d.rfbn_id,
 
 do_report, thread_report = build_report(
     code=report_code, name=report_name, columns=COLUMNS, stmt=STMT,
-    profile=LOADER_PROFILE, check_params=_check, title_params=('iin',),
+    profile=LOADER_PROFILE, check_params=check_person_access, title_params=('iin',),
 )

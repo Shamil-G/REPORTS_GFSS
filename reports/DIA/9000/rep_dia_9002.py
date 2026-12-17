@@ -23,15 +23,11 @@ AIS_GFSS, группа «Список плательщиков без подтв
 Таблицы reports_test видит не все (часть в SSWH): проверено запуском на данных боевой БД (только чтение).
 """
 from db.connect import LOADER_PROFILE
+from util.person_access import check_person_access
 from util.xlsx_report import build_report, Col, Group
 
 report_code = '9002'
 report_name = 'Список лиц, не указанных в заявлении\nИИН ИП: {iin}\nФИО: {fio}'
-
-
-def _check(params):
-    if len(str(params.get('iin') or '').strip()) != 12:
-        raise ValueError('Введен неправильный ИИН!')
 
 
 TITLE_SQL = """
@@ -68,6 +64,6 @@ select c.contract_id, c.contract_date, c.payer_name, c.payer_iin,
 
 do_report, thread_report = build_report(
     code=report_code, name=report_name, columns=COLUMNS, stmt=STMT,
-    profile=LOADER_PROFILE, check_params=_check, title_params=('iin',), title_sql=TITLE_SQL,
+    profile=LOADER_PROFILE, check_params=check_person_access, title_params=('iin',), title_sql=TITLE_SQL,
     title_not_found='Не найдена информация по ИИН!',
 )

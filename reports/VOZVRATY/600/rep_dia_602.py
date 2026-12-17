@@ -28,6 +28,7 @@ AIS_GFSS, группа «Справки», отчёт 602 (процедура RE
 `dd-mm-yyyy`, как у оригинала.
 """
 from db.connect import LOADER_PROFILE
+from util.person_access import check_person_access
 from util.xlsx_report import build_report, Col, parse_date
 
 report_code = '602'
@@ -43,6 +44,7 @@ COLUMNS = [
 
 
 def _check(params):
+    check_person_access(params)
     first, second = params.get('date_first'), params.get('date_second')
     if not first and not second:
         raise ValueError('Дата не введена')

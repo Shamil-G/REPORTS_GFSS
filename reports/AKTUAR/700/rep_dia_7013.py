@@ -47,6 +47,7 @@ import threading
 from db.connect import LOADER_PROFILE, select_2
 from model.manage_reports import set_status_report
 from util.logger import log
+from util.person_access import check_person_access
 from util.xlsx_report import (build_report, Col, parse_date, STATUS_ERROR)
 
 report_code = '7013'
@@ -139,9 +140,8 @@ def _compute(params):
     prov = prov.replace(day=1)
     rep_month = add_months(prov, -1)
     beg_year = prov.year
+    check_person_access(params)
     iin = str(params.get('iin') or '').strip()
-    if len(iin) != 12:
-        raise ValueError('Неверно указан ИИН!')
 
     incom = {r['year']: r['ratio'] for r in _rows(
         'select year, ratio from spr_social_payments where year >= :y', {'y': beg_year})}
