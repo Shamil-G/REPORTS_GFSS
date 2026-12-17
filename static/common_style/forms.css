@@ -20,7 +20,7 @@ form {
     select[name="rfbn_id"]::picker(select),
     select[name="period"]::picker(select) {
         background-color: inherit;
-        border: 1px solid rgba(180, 180, 180, 0.3);
+        border: 1px solid rgba(120, 120, 120, 0.6);
         border-radius: 5px;
         max-height: 60vh;
         overflow-y: auto;
