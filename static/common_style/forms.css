@@ -4,30 +4,45 @@ form {
     padding: 12px 10px 12px 10px;
     border: 1px solid rgba(180, 180, 180, 0.3);
 }
-/* Выпадающий список областей (параметр rfbn_id): скролл зелёный и узкий, как
+/* Выпадающие списки областей (rfbn_id) и периода (period): скролл зелёный и узкий, как
    у списка отчётов на основной странице (common_style/main.css). Окно
    обычного <select> браузер рисует сам и ::-webkit-scrollbar к нему не
    применяет, поэтому список переведён в appearance: base-select - тогда
    окно (::picker(select)) рисуется страницей и стилизуется. Браузеры без
-   base-select (Chrome/Edge до 135, Firefox) показывают обычный список. */
+   base-select (Chrome/Edge до 135, Firefox) показывают обычный список.
+   Для периода это ещё и снимает ограничение браузера в 20 строк: у отчётов
+   с полным набором периодов пунктов больше, и появлялась прокрутка. */
 @supports (appearance: base-select) {
-    select[name="rfbn_id"], select[name="rfbn_id"]::picker(select) {
+    select[name="rfbn_id"], select[name="rfbn_id"]::picker(select),
+    select[name="period"], select[name="period"]::picker(select) {
         appearance: base-select;
     }
-    select[name="rfbn_id"]::picker(select) {
+    select[name="rfbn_id"]::picker(select),
+    select[name="period"]::picker(select) {
         background-color: inherit;
         border: 1px solid rgba(180, 180, 180, 0.3);
         border-radius: 5px;
         max-height: 60vh;
         overflow-y: auto;
     }
-    select[name="rfbn_id"]::picker(select)::-webkit-scrollbar {
+    select[name="period"]::picker(select) {
+        max-height: 80vh;
+    }
+    /* Окно по ширине равно самому длинному пункту ("С начала года"),
+       без отступа текст упирается в правую рамку. */
+    select[name="period"] option {
+        padding-right: 1.2em;
+    }
+    select[name="rfbn_id"]::picker(select)::-webkit-scrollbar,
+    select[name="period"]::picker(select)::-webkit-scrollbar {
         width: 4px;
     }
-    select[name="rfbn_id"]::picker(select)::-webkit-scrollbar-track {
+    select[name="rfbn_id"]::picker(select)::-webkit-scrollbar-track,
+    select[name="period"]::picker(select)::-webkit-scrollbar-track {
         background: transparent;
     }
-    select[name="rfbn_id"]::picker(select)::-webkit-scrollbar-thumb {
+    select[name="rfbn_id"]::picker(select)::-webkit-scrollbar-thumb,
+    select[name="period"]::picker(select)::-webkit-scrollbar-thumb {
         background-color: var(--scrollbar-color, currentColor);
         border-radius: 1px;
     }
